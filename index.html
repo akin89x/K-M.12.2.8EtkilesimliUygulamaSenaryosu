@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiziksel Özellik Laboratuvarı: Çekim Kuvvetleri</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #cbd3dc;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1e293b;
+            overflow: hidden;
+        }
+
+        .lab-viewport {
+            position: relative;
+            width: 1040px;
+            height: 690px;
+            background: linear-gradient(180deg, #d8dde3 0%, #cbd3dc 65%, #b6bfc9 100%);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 16px 26px 14px 26px;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+        }
+
+        .nav-header { width: 100%; display: flex; justify-content: space-between; align-items: center; z-index: 30; }
+        .scene-title-badge {
+            display: flex; align-items: center; gap: 8px;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 6px 14px; border-radius: 20px;
+            font-size: 0.85rem; font-weight: 700; color: #0284c7;
+        }
+        .switch-scene-btn {
+            background: #ffffff; border: 1.5px solid #0284c7; color: #0284c7;
+            padding: 6px 16px; border-radius: 20px; font-size: 0.82rem; font-weight: 700;
+            cursor: pointer; display: flex; align-items: center; gap: 8px;
+            transition: background 0.2s, color 0.2s;
+        }
+        .switch-scene-btn:hover { background: #0284c7; color: #ffffff; }
+        .scene-container { display: none; width: 100%; height: 100%; flex-direction: column; justify-content: space-between; }
+        .scene-container.active { display: flex; }
+
+        /* ================= SAHNE 1 ================= */
+        .stage-center { position: relative; width: 100%; height: 430px; display: flex; justify-content: center; align-items: center; }
+        .phase-indicator-panel {
+            position: absolute; top: 8px; left: 20px; display: flex; gap: 10px;
+            background: rgba(255, 255, 255, 0.6); padding: 6px; border-radius: 16px; z-index: 20;
+        }
+        .phase-btn {
+            width: 52px; height: 52px; border-radius: 12px; background: rgba(255, 255, 255, 0.4);
+            border: 2px solid transparent; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 3px; color: #94a3b8;
+        }
+        .phase-btn i { font-size: 1.25rem; }
+        .phase-btn span { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; }
+        .phase-btn.active { background: #ffffff; color: #0284c7; border-color: #38bdf8; }
+
+        .tube-container { position: relative; width: 270px; height: 420px; display: flex; justify-content: center; }
+        canvas#simCanvas1 { position: absolute; top: 0; width: 260px; height: 410px; border-radius: 0 0 60px 60px; z-index: 3; }
+        .glass-tube-overlay {
+            position: absolute; top: 0; width: 260px; height: 410px;
+            border-left: 5px solid rgba(255, 255, 255, 0.85); border-right: 5px solid rgba(255, 255, 255, 0.85);
+            border-bottom: 7px solid rgba(255, 255, 255, 0.95); border-radius: 0 0 60px 60px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.02) 50%, rgba(255,255,255,0.3) 100%);
+            pointer-events: none; z-index: 10;
+        }
+
+        .digital-thermometer {
+            position: absolute; left: calc(50% + 165px); bottom: 35px; width: 34px; height: 330px;
+            background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%); border-radius: 17px;
+            display: flex; flex-direction: column; align-items: center; padding: 12px 2px; z-index: 12;
+        }
+        .thermo-screen {
+            width: 26px; height: 85px; background: #d1d9e2; border: 1.5px solid #64748b;
+            border-radius: 5px; margin-top: 25px; display: flex; align-items: center; justify-content: center;
+        }
+        .thermo-display {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700;
+            color: #0f172a; writing-mode: vertical-rl; transform: rotate(180deg);
+        }
+        .thermo-tip { position: absolute; bottom: -20px; width: 5px; height: 22px; background: #94a3b8; }
+
+        .slider-section { width: 100%; max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+        .slider-header-info { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
+        .slider-title { font-size: 0.86rem; font-weight: 600; color: #334155; }
+        .molecule-name-badge {
+            background: rgba(255, 255, 255, 0.85); padding: 4px 12px; border-radius: 11px;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.86rem; font-weight: 700; color: #0284c7;
+        }
+        input[type=range] { -webkit-appearance: none; width: 100%; height: 6px; border-radius: 3px; background: #94a3b8; outline: none; cursor: pointer; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%;
+            background: #ffffff; border: 1px solid #cbd5e1; box-shadow: 0 2px 5px rgba(0,0,0,0.25); cursor: pointer;
+        }
+        .slider-labels-track { display: flex; justify-content: space-between; align-items: center; font-family: 'JetBrains Mono', sans-serif; font-size: 0.88rem; font-weight: 700; color: #334155; }
+        .slider-tag { font-size: 0.75rem; color: #64748b; font-family: 'Inter', sans-serif; }
+
+        /* ================= SAHNE 2 ================= */
+        .split-game-board {
+            position: relative; width: 100%; height: 440px; display: flex; border-radius: 16px;
+            background: rgba(255, 255, 255, 0.3); border: 1.5px solid rgba(255, 255, 255, 0.7); overflow: hidden;
+        }
+        .split-half { position: relative; flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; }
+        .split-divider { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(255, 255, 255, 0.85); z-index: 10; }
+        .game-title-header {
+            position: absolute; top: 14px; font-size: 1.02rem; font-weight: 700; color: #0f172a; line-height: 1.25;
+            z-index: 15; background: rgba(255, 255, 255, 0.9); padding: 6px 14px; border-radius: 10px;
+            border: 1.5px solid rgba(56, 189, 248, 0.5); opacity: 0; pointer-events: none; transition: opacity 0.2s;
+        }
+        .game-title-header.visible { opacity: 1; }
+        #leftHeaderTitle { left: 18px; text-align: left; }
+        #rightHeaderTitle { right: 18px; text-align: right; }
+        canvas#simCanvas2 { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 5; cursor: grab; }
+        canvas#simCanvas2:active { cursor: grabbing; }
+
+        .instruction-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; padding: 4px 10px; font-size: 0.8rem; line-height: 1.35; color: #334155; }
+        .instruction-col strong { color: #0f172a; }
+
+        /* ================= SAHNE 3 ================= */
+        .scene3-layout {
+            position: relative; width: 100%; height: 480px; display: flex; align-items: flex-end; justify-content: center;
+            background: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(203,213,225,0.4) 60%, #94a3b8 100%);
+            border-radius: 18px; border: 1.5px solid rgba(255, 255, 255, 0.7); overflow: hidden;
+        }
+        .s3-canvas-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+        .burner-station-container { display: flex; gap: 40px; margin-bottom: 25px; z-index: 10; }
+        .burner-unit { position: relative; display: flex; flex-direction: column; align-items: center; width: 220px; }
+        .kap-title { font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 8px; }
+        .beaker-glass {
+            position: relative; width: 130px; height: 155px;
+            border-left: 4px solid rgba(255, 255, 255, 0.9); border-right: 4px solid rgba(255, 255, 255, 0.9);
+            border-bottom: 5px solid rgba(255, 255, 255, 0.95); border-radius: 0 0 16px 16px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0.25) 100%);
+            overflow: hidden;
+        }
+        .beaker-spout {
+            position: absolute; top: -4px; left: -8px; width: 12px; height: 6px;
+            border-top: 3px solid rgba(255,255,255,0.9); border-left: 3px solid rgba(255,255,255,0.9); transform: rotate(-30deg);
+        }
+        .stove-base {
+            position: relative; width: 200px; height: 68px; background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+            border-radius: 12px; border: 1px solid #cbd5e1; box-shadow: 0 8px 18px rgba(0,0,0,0.18), inset 0 2px 2px #fff;
+            display: flex; align-items: center; justify-around: space-around; padding: 0 18px; margin-top: 4px;
+        }
+        .stove-plate { position: absolute; top: -7px; width: 140px; height: 8px; background: #475569; border-radius: 4px; }
+        .stove-led { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; opacity: 0.3; transition: all 0.2s; }
+        .stove-led.heating { opacity: 1; box-shadow: 0 0 12px #ef4444; }
+        .stove-knob { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #334155, #0f172a); border: 2px solid #64748b; }
+
+        .heat-button-wrap { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); z-index: 25; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .btn-isit {
+            width: 115px; height: 48px; background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+            border: 3px solid #ffffff; border-radius: 24px; color: #ffffff; font-size: 1.15rem; font-weight: 800;
+            letter-spacing: 1px; cursor: pointer; box-shadow: 0 8px 18px rgba(234, 88, 12, 0.4);
+        }
+        .btn-isit:active, .btn-isit.active { transform: translateY(3px); background: linear-gradient(180deg, #ea580c 0%, #c2410c 100%); }
+        .btn-hint { font-size: 0.72rem; font-weight: 700; color: #475569; background: rgba(255, 255, 255, 0.7); padding: 2px 8px; border-radius: 10px; }
+
+        .s3-thermometer-col {
+            position: absolute; top: 25px; right: 28px; width: 26px; height: 380px; background: rgba(255, 255, 255, 0.75);
+            border-radius: 13px; border: 2px solid #cbd5e1; display: flex; flex-direction: column; align-items: center; padding: 6px 0; z-index: 20;
+        }
+        .thermo-tube { position: relative; width: 8px; height: 320px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+        .thermo-mercury { position: absolute; bottom: 0; width: 100%; height: 12%; background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%); transition: height 0.08s linear; }
+        .thermo-bulb { width: 18px; height: 18px; background: #ef4444; border-radius: 50%; margin-top: -3px; }
+        .thermo-readout {
+            position: absolute; top: -24px; right: 0; font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem; font-weight: 800; color: #0f172a; background: rgba(255, 255, 255, 0.9);
+            padding: 2px 6px; border-radius: 6px; border: 1px solid #cbd5e1;
+        }
+
+        .s3-popup-box {
+            position: absolute; top: 65px; left: 50%; transform: translateX(-50%) scale(0.9);
+            background: rgba(255, 255, 255, 0.96); border: 2px solid #38bdf8; border-radius: 16px;
+            padding: 14px 22px; box-shadow: 0 12px 35px rgba(56, 189, 248, 0.35); z-index: 40;
+            max-width: 620px; opacity: 0; pointer-events: none; transition: all 0.35s ease; text-align: center;
+        }
+        .s3-popup-box.visible { opacity: 1; pointer-events: auto; transform: translateX(-50%) scale(1); }
+        .s3-popup-text { font-size: 0.96rem; font-weight: 700; color: #0f172a; line-height: 1.45; }
+
+        /* ================= SAHNE 4: ÜST DÜZEY 3D CAM TERMOMETRE ================= */
+        .scene4-layout {
+            position: relative;
+            width: 100%;
+            height: 485px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(203,213,225,0.5) 100%);
+            border-radius: 18px;
+            border: 1.5px solid rgba(255, 255, 255, 0.75);
+            padding: 10px 20px;
+            overflow: hidden;
+        }
+
+        canvas#s4SparkleCanvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 8;
+            pointer-events: none;
+        }
+
+        .s4-main-stage {
+            position: relative;
+            width: 100%;
+            height: 345px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        /* 3D Kalın Cam Laboratuvar Termometresi (Birebir Referans Görünüm) */
+        .eval-thermometer-card {
+            position: relative;
+            width: 270px;
+            height: 344px;
+            background: linear-gradient(90deg, 
+                rgba(255, 255, 255, 0.96) 0%, 
+                rgba(248, 250, 252, 0.45) 18%, 
+                rgba(226, 232, 240, 0.2) 78%, 
+                rgba(255, 255, 255, 0.9) 100%);
+            border-radius: 90px 90px 80px 80px;
+            border: 4.5px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 
+                0 22px 50px rgba(0, 0, 0, 0.12),
+                inset 16px 0 25px rgba(255, 255, 255, 0.95),
+                inset -16px 0 25px rgba(255, 255, 255, 0.7),
+                inset 0 0 30px rgba(56, 189, 248, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 18px;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Cam Üst Yansıma Çizgisi */
+        .eval-thermometer-card::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            right: 20px;
+            height: 25px;
+            border-radius: 50px 50px 0 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 100%);
+            pointer-events: none;
+        }
+
+        .eval-thermometer-card.success-glow {
+            border-color: #38bdf8;
+            box-shadow: 
+                0 0 60px rgba(56, 189, 248, 0.9),
+                0 0 100px rgba(56, 189, 248, 0.5),
+                inset 0 0 35px rgba(56, 189, 248, 0.6);
+            transform: scale(1.03);
+        }
+
+        /* Sol Taraftaki 3D Kılcal Boru ve Cıva Sütunu */
+        .thermo-stem-axis {
+            position: absolute;
+            left: 28px;
+            top: 34px;
+            bottom: 60px;
+            width: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stem-glass-tube {
+            position: relative;
+            width: 13px;
+            height: 100%;
+            background: rgba(203, 213, 225, 0.55);
+            border-radius: 7px;
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.18);
+        }
+
+        .stem-liquid-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 35%;
+            background: linear-gradient(90deg, #0284c7 0%, #38bdf8 50%, #0284c7 100%);
+            box-shadow: 0 0 12px #38bdf8;
+            transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Parlak 3D Alt Cıva Haznesi (Bulb) */
+        .stem-bottom-bulb {
+            position: absolute;
+            left: 18px;
+            bottom: 22px;
+            width: 34px;
+            height: 34px;
+            background: radial-gradient(circle at 35% 35%, #ffffff 0%, #38bdf8 38%, #0284c7 80%, #075985 100%);
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.45);
+        }
+
+        /* Milimetrik Derece Çizgileri */
+        .stem-ticks {
+            position: absolute;
+            left: 50px;
+            top: 38px;
+            bottom: 66px;
+            width: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .stem-tick-line {
+            width: 12px;
+            height: 2px;
+            background: #64748b;
+            border-radius: 1px;
+        }
+
+        .stem-tick-line.sub {
+            width: 7px;
+            opacity: 0.6;
+        }
+
+        /* Sağ Taraftaki 4 Adet İçe Göçük 3D Cam Yuva (Slots) */
+        .thermo-slots-column {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            z-index: 15;
+        }
+
+        .thermo-slot {
+            position: relative;
+            width: 148px;
+            height: 64px;
+            border-radius: 20px;
+            border: 2px dashed rgba(148, 163, 184, 0.8);
+            background: linear-gradient(180deg, rgba(241, 245, 249, 0.45) 0%, rgba(255, 255, 255, 0.6) 100%);
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+        }
+
+        .thermo-slot.drag-over {
+            border-color: #0284c7;
+            background: rgba(224, 242, 254, 0.9);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(2, 132, 199, 0.3);
+        }
+
+        .thermo-slot.filled {
+            border: 2px solid #38bdf8;
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+        }
+
+        .slot-target-label {
+            position: absolute;
+            right: -102px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        /* Alt Kart Tablası */
+        .s4-cards-tray {
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+            width: 100%;
+            z-index: 15;
+            padding-bottom: 4px;
+        }
+
+        .mol-card {
+            width: 145px;
+            height: 114px;
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 8px;
+            cursor: grab;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .mol-card:active { cursor: grabbing; transform: scale(1.05); }
+        .mol-card.dragging { opacity: 0.4; }
+        .mol-card.shaking { animation: shakeError 0.4s ease; border-color: #ef4444; }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .mol-preview-canvas { width: 125px; height: 48px; }
+        .mol-card-name { font-size: 0.8rem; font-weight: 800; color: #0f172a; }
+        .mol-card-desc { font-size: 0.65rem; font-weight: 600; color: #64748b; text-align: center; }
+
+        /* Başarı Başlığı */
+        .s4-success-banner {
+            position: absolute;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.8);
+            font-size: 2.1rem;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 0 25px rgba(56, 189, 248, 0.95), 0 0 45px rgba(56, 189, 248, 0.8);
+            z-index: 60;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .s4-success-banner.active {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+
+        .btn-restart-wrap {
+            position: absolute;
+            bottom: 12px;
+            right: 20px;
+            z-index: 60;
+            display: none;
+        }
+
+        .btn-restart {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            border: none;
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .navi-bot-box {
+            width: 100%; background: rgba(255, 255, 255, 0.95); border-radius: 14px;
+            padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 15px;
+        }
+        .navi-text { font-size: 0.88rem; line-height: 1.38; color: #111827; }
+        .navi-text strong { font-weight: 700; color: #000000; }
+        .sparkle-icon { font-size: 1.4rem; color: #94a3b8; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+
+    <!-- SAHNE 2 SESLENDİRME ELEMANI -->
+    <audio id="audioSahne2" src="sahne2.wav" preload="auto"></audio>
+
+    <div class="lab-viewport">
+        <!-- ÜST NAVİGASYON -->
+        <div class="nav-header">
+            <div class="scene-title-badge" id="activeSceneBadge">
+                <i class="fa-solid fa-flask-vial"></i>
+                <span id="sceneBadgeText">Sahne 1: Karbon Sayısı & Fiziksel Hâl</span>
+            </div>
+            <button class="switch-scene-btn" id="sceneSwitchBtn">
+                <span>Sahne 2'ye Geç</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <!-- ================= SAHNE 1 ================= -->
+        <div class="scene-container active" id="scene1">
+            <div class="stage-center">
+                <div class="phase-indicator-panel">
+                    <div class="phase-btn" id="badgeGas"><i class="fa-solid fa-cloud"></i><span>Gaz</span></div>
+                    <div class="phase-btn" id="badgeLiquid"><i class="fa-solid fa-droplet"></i><span>Sıvı</span></div>
+                    <div class="phase-btn" id="badgeSolid"><i class="fa-solid fa-cube"></i><span>Katı</span></div>
+                </div>
+                <div class="tube-container">
+                    <canvas id="simCanvas1" width="260" height="410"></canvas>
+                    <div class="glass-tube-overlay"></div>
+                </div>
+                <div class="digital-thermometer">
+                    <div style="font-size: 0.75rem; font-weight: 700; color: #64748b;">°C</div>
+                    <div class="thermo-screen"><div class="thermo-display">25.0</div></div>
+                    <div class="thermo-tip"></div>
+                </div>
+            </div>
+
+            <div class="slider-section">
+                <div class="slider-header-info">
+                    <span class="slider-title">Karbon Sayısı Zincir Uzunluğu:</span>
+                    <span class="molecule-name-badge" id="moleculeBadge">Metan (CH₄) - C: 1</span>
+                </div>
+                <div class="slider-bar-wrap">
+                    <input type="range" id="carbonSlider" min="1" max="20" value="1" step="1">
+                </div>
+                <div class="slider-labels-track">
+                    <span>1 <span class="slider-tag">(C₁-C₄ Gaz)</span></span>
+                    <span>4</span>
+                    <span>5 <span class="slider-tag">(C₅-C₁₇ Sıvı)</span></span>
+                    <span>17</span>
+                    <span>18 <span class="slider-tag">(C₁₈-C₂₀ Katı)</span></span>
+                    <span>20</span>
+                </div>
+            </div>
+
+            <div class="navi-bot-box">
+                <div class="navi-text">
+                    <strong>Navi-</strong>Karbon sayısı arttıkça molekül büyür ve ağırlaşır. Elektron sayısı arttığı için moleküller arası 'London Etkileşimleri' güçlenir. Bu yüzden oda koşullarında küçükler gaz, ortancalar sıvı, devasa olanlar ise katı haldedir![cite: 1]
+                </div>
+                <div class="sparkle-icon">✦</div>
+            </div>
+        </div>
+
+        <!-- ================= SAHNE 2 ================= -->
+        <div class="scene-container" id="scene2">
+            <div class="split-game-board">
+                <div class="game-title-header" id="leftHeaderTitle">Geniş Temas Yüzeyi<br>= Güçlü Tutunma[cite: 1]</div>
+                <div class="game-title-header" id="rightHeaderTitle">Dar Temas Yüzeyi<br>= Zayıf Tutunma[cite: 1]</div>
+                <div class="split-half"></div>
+                <div class="split-divider"></div>
+                <div class="split-half"></div>
+                <canvas id="simCanvas2" width="968" height="440"></canvas>
+            </div>
+
+            <div class="instruction-grid">
+                <div class="instruction-col">
+                    <strong>Yönerge:</strong> "Molekülleri üst üste istiflemeye çalış!"[cite: 1]<br>
+                    <strong>Sol Taraf:</strong> Düz moleküller üst üste gelince boydan boya mavi şeritler çıkar ve moleküller kilitlenir[cite: 1].
+                </div>
+                <div class="instruction-col">
+                    <strong>Sağ Taraf:</strong> Top dallanmış moleküller yuvarlanır, tam oturmaz[cite: 1]. Sadece dokundukları noktada zayıf elektriklenme olur[cite: 1].
+                </div>
+            </div>
+
+            <div class="navi-bot-box">
+                <div class="navi-text">
+                    <strong>Navi-Bot:</strong> "İki molekül birbirine ne kadar çok yüzeyden temas ederse, aralarındaki çekim o kadar güçlü olur[cite: 1]. Dallanma arttıkça molekül küreselleşir, temas yüzeyi azalır ve tutunma zorlaşır[cite: 1]."
+                </div>
+                <div class="sparkle-icon">✦</div>
+            </div>
+        </div>
+
+        <!-- ================= SAHNE 3 ================= -->
+        <div class="scene-container" id="scene3">
+            <div class="scene3-layout">
+                <canvas id="simCanvas3" class="s3-canvas-layer" width="968" height="480"></canvas>
+
+                <div class="burner-station-container">
+                    <div class="burner-unit" id="unit1">
+                        <div class="kap-title">Kap 1: n-pentan (36°C)[cite: 1]</div>
+                        <div class="beaker-glass" id="beaker1"><div class="beaker-spout"></div></div>
+                        <div class="stove-base">
+                            <div class="stove-plate"></div>
+                            <div class="stove-led"></div>
+                            <div class="stove-knob"></div>
+                            <div class="stove-knob"></div>
+                        </div>
+                    </div>
+
+                    <div class="burner-unit" id="unit2">
+                        <div class="kap-title">Kap 2: izopentan (28°C)[cite: 1]</div>
+                        <div class="beaker-glass" id="beaker2"><div class="beaker-spout"></div></div>
+                        <div class="stove-base">
+                            <div class="stove-plate"></div>
+                            <div class="stove-led"></div>
+                            <div class="stove-knob"></div>
+                            <div class="stove-knob"></div>
+                        </div>
+                    </div>
+
+                    <div class="burner-unit" id="unit3">
+                        <div class="kap-title">Kap 3: neopentan (9.5°C)[cite: 1]</div>
+                        <div class="beaker-glass" id="beaker3"><div class="beaker-spout"></div></div>
+                        <div class="stove-base">
+                            <div class="stove-plate"></div>
+                            <div class="stove-led"></div>
+                            <div class="stove-knob"></div>
+                            <div class="stove-knob"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="heat-button-wrap">
+                    <button class="btn-isit" id="btnHeat">ISIT</button>
+                    <span class="btn-hint">Basılı Tutun</span>
+                </div>
+
+                <div class="s3-thermometer-col">
+                    <div class="thermo-readout" id="thermoReadout">5.0°C[cite: 1]</div>
+                    <div class="thermo-tube"><div class="thermo-mercury" id="thermoMercury"></div></div>
+                    <div class="thermo-bulb"></div>
+                </div>
+
+                <div class="s3-popup-box" id="s3Popup">
+                    <div class="s3-popup-text">
+                        "İzomer hidrokarbonlarda dallanma arttıkça temas yüzeyi azalır, moleküller arası çekim zayıflar ve bu nedenle kaynama noktası düşer!"[cite: 1]
+                    </div>
+                </div>
+            </div>
+
+            <div class="navi-bot-box">
+                <div class="navi-text">
+                    <strong>Navi-Rehber:</strong> "ISIT butonuna basılı tutarak sıcaklığı artırın! Dallanmanın kaynama noktasına etkisini canlı olarak izleyin."
+                </div>
+                <div class="sparkle-icon">✦</div>
+            </div>
+        </div>
+
+        <!-- ================= SAHNE 4 ================= -->
+        <div class="scene-container" id="scene4">
+            <div class="scene4-layout">
+                <canvas id="s4SparkleCanvas" width="968" height="485"></canvas>
+
+                <div class="s4-success-banner" id="s4SuccessBanner">
+                    <i class="fa-solid fa-sparkles"></i>
+                    <span>Görev Tamamlandı!</span>
+                    <i class="fa-solid fa-sparkles"></i>
+                </div>
+
+                <div class="btn-restart-wrap" id="btnRestartWrap">
+                    <button class="btn-restart" id="btnRestart">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Tekrar Dene</span>
+                    </button>
+                </div>
+
+                <div class="s4-main-stage">
+                    <div class="eval-thermometer-card" id="evalThermometer">
+                        <div class="thermo-stem-axis">
+                            <div class="stem-glass-tube">
+                                <div class="stem-liquid-fill" id="stemLiquidFill"></div>
+                            </div>
+                        </div>
+                        <div class="stem-bottom-bulb"></div>
+
+                        <div class="stem-ticks">
+                            <div class="stem-tick-line"></div>
+                            <div class="stem-tick-line sub"></div>
+                            <div class="stem-tick-line"></div>
+                            <div class="stem-tick-line sub"></div>
+                            <div class="stem-tick-line"></div>
+                            <div class="stem-tick-line sub"></div>
+                            <div class="stem-tick-line"></div>
+                            <div class="stem-tick-line sub"></div>
+                            <div class="stem-tick-line"></div>
+                        </div>
+
+                        <div class="thermo-slots-column">
+                            <div class="thermo-slot" data-slot="3">
+                                <span class="slot-target-label">▲ En Yüksek (126°C)</span>
+                            </div>
+                            <div class="thermo-slot" data-slot="2">
+                                <span class="slot-target-label">36°C</span>
+                            </div>
+                            <div class="thermo-slot" data-slot="1">
+                                <span class="slot-target-label">9.5°C</span>
+                            </div>
+                            <div class="thermo-slot" data-slot="0">
+                                <span class="slot-target-label">▼ En Düşük (-89°C)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="s4-cards-tray" id="cardsTray">
+                    <div class="mol-card" draggable="true" data-id="etan" data-order="0">
+                        <canvas class="mol-preview-canvas" id="canvasEtan" width="125" height="48"></canvas>
+                        <span class="mol-card-name">1. Etan</span>
+                        <span class="mol-card-desc">2 Carbon, Sausage-like</span>
+                    </div>
+                    <div class="mol-card" draggable="true" data-id="oktan" data-order="3">
+                        <canvas class="mol-preview-canvas" id="canvasOktan" width="125" height="48"></canvas>
+                        <span class="mol-card-name">2. Oktan</span>
+                        <span class="mol-card-desc">8 Carbon, Düz Zincir</span>
+                    </div>
+                    <div class="mol-card" draggable="true" data-id="neopentan" data-order="1">
+                        <canvas class="mol-preview-canvas" id="canvasNeopentan" width="125" height="48"></canvas>
+                        <span class="mol-card-name">3. Neopentan</span>
+                        <span class="mol-card-desc">5 Carbon, Dallanmış</span>
+                    </div>
+                    <div class="mol-card" draggable="true" data-id="npentan" data-order="2">
+                        <canvas class="mol-preview-canvas" id="canvasNpentan" width="125" height="48"></canvas>
+                        <span class="mol-card-name">4. n-pentan</span>
+                        <span class="mol-card-desc">5 Carbon, Düz Zincir</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="navi-bot-box">
+                <div class="navi-text" id="s4NaviText">
+                    <strong>Navi-Rehber:</strong> "Molekül kartlarını kaynama noktalarına göre termometredeki doğru yuvalara sürükleyin (Aşağıdan yukarıya: En düşükten en yükseğe)."
+                </div>
+                <div class="sparkle-icon">✦</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ================= GENEL SAHNE YÖNETİMİ =================
+        const scene1El = document.getElementById('scene1');
+        const scene2El = document.getElementById('scene2');
+        const scene3El = document.getElementById('scene3');
+        const scene4El = document.getElementById('scene4');
+        const sceneSwitchBtn = document.getElementById('sceneSwitchBtn');
+        const sceneBadgeText = document.getElementById('sceneBadgeText');
+        const audioSahne2 = document.getElementById('audioSahne2');
+
+        let currentScene = 1;
+
+        function stopSahne2Audio() {
+            if (audioSahne2) {
+                audioSahne2.pause();
+                audioSahne2.currentTime = 0;
+            }
+        }
+
+        function playSahne2Audio() {
+            if (audioSahne2) {
+                audioSahne2.currentTime = 0;
+                audioSahne2.play().catch(err => {
+                    console.log("Ses oynatma engellendi veya dosya bulunamadı:", err);
+                });
+            }
+        }
+
+        sceneSwitchBtn.addEventListener('click', () => {
+            if (currentScene === 1) {
+                currentScene = 2;
+                scene1El.classList.remove('active');
+                scene2El.classList.add('active');
+                scene3El.classList.remove('active');
+                scene4El.classList.remove('active');
+                sceneBadgeText.textContent = "Sahne 2: İstifleme Oyunu & Temas Yüzeyi";
+                sceneSwitchBtn.innerHTML = '<span>Sahne 3\'e Geç</span><i class="fa-solid fa-arrow-right"></i>';
+                initScene2();
+                playSahne2Audio();
+            } else if (currentScene === 2) {
+                stopSahne2Audio();
+                currentScene = 3;
+                scene1El.classList.remove('active');
+                scene2El.classList.remove('active');
+                scene3El.classList.add('active');
+                scene4El.classList.remove('active');
+                sceneBadgeText.textContent = "Sahne 3: Kaynama Yarışı (Animasyonlu Simülasyon)";
+                sceneSwitchBtn.innerHTML = '<span>Sahne 4\'e Geç</span><i class="fa-solid fa-arrow-right"></i>';
+                initScene3();
+            } else if (currentScene === 3) {
+                stopSahne2Audio();
+                currentScene = 4;
+                scene1El.classList.remove('active');
+                scene2El.classList.remove('active');
+                scene3El.classList.remove('active');
+                scene4El.classList.add('active');
+                sceneBadgeText.textContent = "Sahne 4: Final Görevi - Termometreye Yerleştir";
+                sceneSwitchBtn.innerHTML = '<span>Sahne 1\'e Dön</span><i class="fa-solid fa-rotate-left"></i>';
+                initScene4();
+            } else {
+                stopSahne2Audio();
+                currentScene = 1;
+                scene4El.classList.remove('active');
+                scene3El.classList.remove('active');
+                scene2El.classList.remove('active');
+                scene1El.classList.add('active');
+                sceneBadgeText.textContent = "Sahne 1: Karbon Sayısı & Fiziksel Hâl";
+                sceneSwitchBtn.innerHTML = '<span>Sahne 2\'ye Geç</span><i class="fa-solid fa-arrow-right"></i>';
+                setupScene1();
+            }
+        });
+
+        // ================= ORTAK KÜRE VE ARK ÇİZİCİLERİ =================
+        function drawFastSphere(ctx, x, y, radius, type) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+
+            if (type === 'center-black') {
+                ctx.fillStyle = '#111827';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(x - radius * 0.3, y - radius * 0.3, radius * 0.35, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+                ctx.fill();
+            } else if (type === 'carbon' || type === 'gray') {
+                ctx.fillStyle = '#475569';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(x - radius * 0.28, y - radius * 0.28, radius * 0.3, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+                ctx.fill();
+            } else {
+                ctx.fillStyle = '#f8fafc';
+                ctx.fill();
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(x - radius * 0.25, y - radius * 0.25, radius * 0.28, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawFastDischarge(ctx, x1, y1, x2, y2, power = 1) {
+            ctx.save();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.8 * power;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            const midX = (x1 + x2) / 2 + (Math.random() - 0.5) * 8;
+            const midY = (y1 + y2) / 2 + (Math.random() - 0.5) * 8;
+            ctx.lineTo(midX, midY);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // ================= SAHNE 1 =================
+        const canvas1 = document.getElementById('simCanvas1');
+        const ctx1 = canvas1.getContext('2d');
+        const slider1 = document.getElementById('carbonSlider');
+        const moleculeBadge = document.getElementById('moleculeBadge');
+        const badgeGas = document.getElementById('badgeGas');
+        const badgeLiquid = document.getElementById('badgeLiquid');
+        const badgeSolid = document.getElementById('badgeSolid');
+
+        const alkanNames = {
+            1: "Metan (CH₄)", 2: "Etan (C₂H₆)", 3: "Propan (C₃H₈)", 4: "Bütan (C₄H₁₀)",
+            5: "Pentan (C₅H₁₂)", 6: "Hekzan (C₆H₁₄)", 7: "Heptan (C₇H₁₆)", 8: "Oktan (C₈H₁₈)",
+            9: "Nonan (C₉H₂₀)", 10: "Dekan (C₁₀H₂₂)", 11: "Undekan (C₁₁H₂₄)", 12: "Dodekan (C₁₂H₂₆)",
+            13: "Tridekan (C₁₃H₂₈)", 14: "Tetradekan (C₁₄H₃₀)", 15: "Pentadekan (C₁₅H₃₂)",
+            16: "Hekzadekan (C₁₆H₃₄)", 17: "Heptadekan (C₁₇H₃₆)", 18: "Oktadekan (C₁₈H₃₈)",
+            19: "Nonadekan (C₁₉H₄₀)", 20: "İkozan (C₂₀H₄₂)"
+        };
+
+        let cCount1 = 1;
+        let molecules1 = [];
+        let tick1 = 0;
+
+        function drawScene1Mol(ctx, x, y, angle, carbons, flexOffset = 0, isWaved = false) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            const spacing = 8.5;
+            const startX = -((carbons - 1) * spacing) / 2;
+
+            ctx.beginPath();
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 4;
+            for (let i = 0; i < carbons; i++) {
+                const cx = startX + i * spacing;
+                const cy = isWaved ? Math.sin(flexOffset + i * 0.5) * 5 : ((i % 2 === 0 ? -1 : 1) * 2);
+                if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+            }
+            ctx.stroke();
+
+            for (let i = 0; i < carbons; i++) {
+                const cx = startX + i * spacing;
+                const cy = isWaved ? Math.sin(flexOffset + i * 0.5) * 5 : ((i % 2 === 0 ? -1 : 1) * 2);
+                drawFastSphere(ctx, cx, cy - 5, 3, 'white');
+                drawFastSphere(ctx, cx, cy + 5, 3, 'white');
+                drawFastSphere(ctx, cx, cy, 5, 'carbon');
+            }
+            ctx.restore();
+        }
+
+        class Scene1GasMol {
+            constructor(c) {
+                this.c = c;
+                this.x = 35 + Math.random() * (canvas1.width - 70);
+                this.y = 35 + Math.random() * (canvas1.height - 80);
+                const spd = 1.8 + Math.random() * 1.5;
+                const ang = Math.random() * Math.PI * 2;
+                this.vx = Math.cos(ang) * spd;
+                this.vy = Math.sin(ang) * spd;
+                this.rot = Math.random() * Math.PI * 2;
+                this.vRot = (Math.random() - 0.5) * 0.06;
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy; this.rot += this.vRot;
+                if (this.x < 30 || this.x > canvas1.width - 30) this.vx *= -1;
+                if (this.y < 30 || this.y > canvas1.height - 40) this.vy *= -1;
+            }
+            draw() { drawScene1Mol(ctx1, this.x, this.y, this.rot, this.c, 0, false); }
+        }
+
+        class Scene1LiquidMol {
+            constructor(i, c) {
+                this.i = i; this.c = c; this.row = i % 5;
+                this.baseY = canvas1.height - 35 - (this.row * 16);
+                this.x = canvas1.width / 2 + (Math.random() - 0.5) * 40;
+                this.spd = 0.035 + Math.random() * 0.02; this.ph = Math.random() * Math.PI * 2;
+            }
+            update() {
+                this.curY = this.baseY + Math.sin(tick1 * this.spd + this.ph) * 5;
+                this.curRot = Math.cos(tick1 * this.spd + this.ph) * 0.08;
+            }
+            draw() {
+                drawScene1Mol(ctx1, this.x, this.curY, this.curRot, this.c, tick1 * 0.08 + this.i * 1.5, true);
+                if (Math.random() < 0.35) {
+                    const sx = this.x + (Math.random() - 0.5) * 90;
+                    drawFastDischarge(ctx1, sx, this.curY - 6, sx + (Math.random() - 0.5) * 20, this.curY + 10, 0.9);
+                }
+            }
+        }
+
+        class Scene1SolidMol {
+            constructor(i, c) {
+                this.i = i; this.c = c; const row = Math.floor(i / 2); const col = i % 2;
+                this.tx = 65 + col * 95; this.ty = canvas1.height - 40 - row * 19;
+                this.ang = (row % 2 === 0 ? 0.22 : -0.22) + (col === 0 ? -0.06 : 0.06);
+            }
+            update() { this.jx = (Math.random() - 0.5) * 0.6; this.jy = (Math.random() - 0.5) * 0.6; }
+            draw() {
+                drawScene1Mol(ctx1, this.tx + this.jx, this.ty + this.jy, this.ang, this.c, 0, false);
+                if (Math.random() < 0.75) {
+                    const sx = this.tx + (Math.random() - 0.5) * 80;
+                    const sy = this.ty + (Math.random() - 0.5) * 16;
+                    drawFastDischarge(ctx1, sx, sy, sx + (Math.random() - 0.5) * 35, sy + (Math.random() - 0.5) * 25, 1.4);
+                }
+            }
+        }
+
+        function setupScene1() {
+            cCount1 = parseInt(slider1.value);
+            moleculeBadge.textContent = `${alkanNames[cCount1]} - C: ${cCount1}`;
+            molecules1 = [];
+            badgeGas.classList.remove('active'); badgeLiquid.classList.remove('active'); badgeSolid.classList.remove('active');
+
+            if (cCount1 <= 4) {
+                badgeGas.classList.add('active');
+                for (let i = 0; i < 20; i++) molecules1.push(new Scene1GasMol(cCount1));
+            } else if (cCount1 <= 17) {
+                badgeLiquid.classList.add('active');
+                for (let i = 0; i < 8; i++) molecules1.push(new Scene1LiquidMol(i, cCount1));
+            } else {
+                badgeSolid.classList.add('active');
+                for (let i = 0; i < 16; i++) molecules1.push(new Scene1SolidMol(i, cCount1));
+            }
+        }
+
+        slider1.addEventListener('input', setupScene1);
+
+        // ================= SAHNE 2 =================
+        const canvas2 = document.getElementById('simCanvas2');
+        const ctx2 = canvas2.getContext('2d');
+        const leftHeaderTitle = document.getElementById('leftHeaderTitle');
+        const rightHeaderTitle = document.getElementById('rightHeaderTitle');
+        let straightMolecules = [];
+        let branchedMolecules = [];
+        let draggedMol = null;
+        let dragOffset = { x: 0, y: 0 };
+
+        class NPentaneMolecule {
+            constructor(id, x, y) {
+                this.id = id; this.x = x; this.y = y; this.w = 210; this.h = 40;
+            }
+            draw() {
+                ctx2.save();
+                ctx2.translate(this.x, this.y);
+                const atoms = 9; const spacing = 22; const startX = -((atoms - 1) * spacing) / 2;
+                ctx2.beginPath();
+                ctx2.strokeStyle = '#334155';
+                ctx2.lineWidth = 9;
+                ctx2.lineCap = 'round';
+                ctx2.moveTo(startX, 0); ctx2.lineTo(startX + (atoms - 1) * spacing, 0);
+                ctx2.stroke();
+
+                for (let i = 0; i < atoms; i++) {
+                    const cx = startX + i * spacing;
+                    drawFastSphere(ctx2, cx, -10, 8, 'white');
+                    drawFastSphere(ctx2, cx, 10, 8, 'white');
+                    drawFastSphere(ctx2, cx, 0, 10, 'carbon');
+                }
+                ctx2.restore();
+            }
+            contains(mx, my) {
+                return mx >= this.x - this.w / 2 && mx <= this.x + this.w / 2 &&
+                       my >= this.y - this.h / 2 && my <= this.y + this.h / 2;
+            }
+        }
+
+        class FastNeopentane {
+            constructor(id, x, y) {
+                this.id = id; this.x = x; this.y = y; this.r = 42;
+                this.rot = Math.random() * Math.PI * 2;
+                this.vRot = (Math.random() - 0.5) * 0.01;
+            }
+            draw() {
+                ctx2.save();
+                ctx2.translate(this.x, this.y);
+                this.rot += this.vRot;
+                ctx2.rotate(this.rot);
+
+                const centerR = 21; const smallR = 5.8; const d = 26; const num = 6;
+                ctx2.beginPath();
+                ctx2.strokeStyle = '#1e293b';
+                ctx2.lineWidth = 3.5;
+                ctx2.lineCap = 'round';
+                for (let i = 0; i < num; i++) {
+                    const ang = (i / num) * Math.PI * 2;
+                    ctx2.moveTo(0, 0);
+                    ctx2.lineTo(Math.cos(ang) * d, Math.sin(ang) * d);
+                }
+                ctx2.stroke();
+
+                drawFastSphere(ctx2, 0, 0, centerR, 'center-black');
+                for (let i = 0; i < num; i++) {
+                    const ang = (i / num) * Math.PI * 2;
+                    drawFastSphere(ctx2, Math.cos(ang) * d, Math.sin(ang) * d, smallR, 'white');
+                }
+                ctx2.restore();
+            }
+            contains(mx, my) {
+                const dx = mx - this.x; const dy = my - this.y;
+                return Math.sqrt(dx * dx + dy * dy) <= this.r;
+            }
+        }
+
+        function initScene2() {
+            straightMolecules = [];
+            branchedMolecules = [];
+            const leftMid = 237;
+            straightMolecules.push(new NPentaneMolecule(0, leftMid, 370));
+            straightMolecules.push(new NPentaneMolecule(1, leftMid - 85, 290));
+            straightMolecules.push(new NPentaneMolecule(2, leftMid + 85, 220));
+            straightMolecules.push(new NPentaneMolecule(3, leftMid - 60, 140));
+            straightMolecules.push(new NPentaneMolecule(4, leftMid + 70, 70));
+
+            const rightMid = 720;
+            branchedMolecules.push(new FastNeopentane(0, rightMid - 85, 375));
+            branchedMolecules.push(new FastNeopentane(1, rightMid + 15, 380));
+            branchedMolecules.push(new FastNeopentane(2, rightMid + 185, 370));
+            branchedMolecules.push(new FastNeopentane(3, rightMid - 2, 280));
+            branchedMolecules.push(new FastNeopentane(4, rightMid + 115, 265));
+            branchedMolecules.push(new FastNeopentane(5, rightMid + 40, 170));
+
+            leftHeaderTitle.classList.remove('visible');
+            rightHeaderTitle.classList.remove('visible');
+        }
+
+        function getCanvas2Coords(e) {
+            const rect = canvas2.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * (canvas2.width / rect.width),
+                y: (clientY - rect.top) * (canvas2.height / rect.height)
+            };
+        }
+
+        function onPointerDown2(e) {
+            if (currentScene !== 2) return;
+            const pos = getCanvas2Coords(e);
+            for (let i = straightMolecules.length - 1; i >= 0; i--) {
+                const mol = straightMolecules[i];
+                if (mol.contains(pos.x, pos.y)) {
+                    draggedMol = { obj: mol, type: 'straight' };
+                    dragOffset.x = pos.x - mol.x; dragOffset.y = pos.y - mol.y;
+                    return;
+                }
+            }
+            for (let i = branchedMolecules.length - 1; i >= 0; i--) {
+                const mol = branchedMolecules[i];
+                if (mol.contains(pos.x, pos.y)) {
+                    draggedMol = { obj: mol, type: 'branched' };
+                    dragOffset.x = pos.x - mol.x; dragOffset.y = pos.y - mol.y;
+                    return;
+                }
+            }
+        }
+
+        function onPointerMove2(e) {
+            if (!draggedMol || currentScene !== 2) return;
+            const pos = getCanvas2Coords(e);
+            draggedMol.obj.x = pos.x - dragOffset.x;
+            draggedMol.obj.y = pos.y - dragOffset.y;
+            if (draggedMol.type === 'straight') {
+                if (draggedMol.obj.x < 120) draggedMol.obj.x = 120;
+                if (draggedMol.obj.x > 360) draggedMol.obj.x = 360;
+            } else {
+                if (draggedMol.obj.x < 530) draggedMol.obj.x = 530;
+                if (draggedMol.obj.x > 910) draggedMol.obj.x = 910;
+            }
+        }
+
+        function onPointerUp2() {
+            if (!draggedMol || currentScene !== 2) { draggedMol = null; return; }
+            if (draggedMol.type === 'straight') {
+                straightMolecules.forEach(other => {
+                    if (other !== draggedMol.obj) {
+                        const dy = Math.abs(other.y - draggedMol.obj.y);
+                        const dx = Math.abs(other.x - draggedMol.obj.x);
+                        if (dy > 30 && dy < 65 && dx < 60) draggedMol.obj.x = other.x;
+                    }
+                });
+            }
+            if (draggedMol.type === 'branched') {
+                branchedMolecules.forEach(other => {
+                    if (other !== draggedMol.obj) {
+                        const dx = draggedMol.obj.x - other.x; const dy = draggedMol.obj.y - other.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 75 && dist > 10) {
+                            draggedMol.obj.x += (dx >= 0 ? 1 : -1) * 35;
+                            draggedMol.obj.y += 18;
+                        }
+                    }
+                });
+            }
+            draggedMol = null;
+        }
+
+        canvas2.addEventListener('mousedown', onPointerDown2);
+        window.addEventListener('mousemove', onPointerMove2);
+        window.addEventListener('mouseup', onPointerUp2);
+        canvas2.addEventListener('touchstart', onPointerDown2, { passive: true });
+        window.addEventListener('touchmove', onPointerMove2, { passive: true });
+        window.addEventListener('touchend', onPointerUp2);
+
+        // ================= SAHNE 3 =================
+        const canvas3 = document.getElementById('simCanvas3');
+        const ctx3 = canvas3.getContext('2d');
+        const btnHeat = document.getElementById('btnHeat');
+        const thermoReadout = document.getElementById('thermoReadout');
+        const thermoMercury = document.getElementById('thermoMercury');
+        const s3Popup = document.getElementById('s3Popup');
+
+        let isHeating = false;
+        let s3Temperature = 5.0;
+        let steamParticles = [];
+
+        let beaker1Mols = [];
+        let beaker2Mols = [];
+        let beaker3Mols = [];
+
+        const BEAKER_CENTERS = [225, 484, 744];
+        const BEAKER_BASE_Y = 365;
+
+        class S3NPentane {
+            constructor(bx, by, angle = 0, isBlue = false) {
+                this.bx = bx; this.by = by; this.x = bx; this.y = by;
+                this.angle = angle; this.isBlue = isBlue;
+                this.boiling = false; this.vx = 0; this.vy = 0;
+            }
+            draw() {
+                ctx3.save();
+                ctx3.translate(this.x, this.y);
+                ctx3.rotate(this.angle);
+
+                const length = 46;
+                ctx3.beginPath();
+                ctx3.lineCap = 'round';
+                ctx3.lineWidth = 13;
+                ctx3.strokeStyle = this.isBlue ? '#2563eb' : '#475569';
+                ctx3.moveTo(-length / 2, 0); ctx3.lineTo(length / 2, 0);
+                ctx3.stroke();
+
+                ctx3.beginPath();
+                ctx3.lineWidth = 3.5;
+                ctx3.strokeStyle = this.isBlue ? 'rgba(147, 197, 253, 0.7)' : 'rgba(255, 255, 255, 0.35)';
+                ctx3.moveTo(-length / 2 + 3, -2.5); ctx3.lineTo(length / 2 - 3, -2.5);
+                ctx3.stroke();
+
+                const numH = 4; const sp = length / (numH - 1);
+                for (let i = 0; i < numH; i++) {
+                    const cx = -length / 2 + i * sp;
+                    drawFastSphere(ctx3, cx, -6.5, 3.8, 'white');
+                    drawFastSphere(ctx3, cx, 6.5, 3.8, 'white');
+                }
+                drawFastSphere(ctx3, -length / 2 - 4.5, 0, 4, 'white');
+                drawFastSphere(ctx3, length / 2 + 4.5, 0, 4, 'white');
+                ctx3.restore();
+            }
+            update() {
+                if (this.boiling) {
+                    this.x += this.vx; this.y += this.vy;
+                    this.vy -= 0.15; this.angle += (Math.random() - 0.5) * 0.08;
+                }
+            }
+        }
+
+        class S3Isopentane {
+            constructor(bx, by) {
+                this.bx = bx; this.by = by;
+                this.x = bx; this.y = by;
+                this.boiling = false; this.vx = 0; this.vy = 0;
+            }
+            draw() {
+                ctx3.save();
+                ctx3.translate(this.x, this.y);
+                const sp = 12;
+                ctx3.beginPath(); ctx3.strokeStyle = '#334155'; ctx3.lineWidth = 5;
+                ctx3.moveTo(-sp * 1.5, 0); ctx3.lineTo(sp * 1.5, 0);
+                ctx3.moveTo(0, 0); ctx3.lineTo(0, -sp * 1.2);
+                ctx3.stroke();
+
+                [-sp * 1.5, -sp * 0.5, sp * 0.5, sp * 1.5].forEach(cx => {
+                    drawFastSphere(ctx3, cx, -5, 4, 'white');
+                    drawFastSphere(ctx3, cx, 5, 4, 'white');
+                    drawFastSphere(ctx3, cx, 0, 6, 'carbon');
+                });
+                drawFastSphere(ctx3, 0, -sp * 1.2, 6, 'carbon');
+                drawFastSphere(ctx3, -4, -sp * 1.2 - 4, 3.5, 'white');
+                drawFastSphere(ctx3, 4, -sp * 1.2 - 4, 3.5, 'white');
+                ctx3.restore();
+            }
+            update() {
+                if (this.boiling) {
+                    this.x += this.vx; this.y += this.vy;
+                    this.vy -= 0.2;
+                }
+            }
+        }
+
+        class S3Neopentane {
+            constructor(bx, by) {
+                this.bx = bx; this.by = by;
+                this.x = bx; this.y = by;
+                this.boiling = false; this.vx = 0; this.vy = 0;
+            }
+            draw() {
+                ctx3.save();
+                ctx3.translate(this.x, this.y);
+                drawFastSphere(ctx3, 0, 0, 12, 'center-black');
+                for (let i = 0; i < 4; i++) {
+                    const ang = (i / 4) * Math.PI * 2 + 0.3;
+                    const kx = Math.cos(ang) * 11; const ky = Math.sin(ang) * 11;
+                    drawFastSphere(ctx3, kx, ky, 5.5, 'white');
+                }
+                ctx3.restore();
+            }
+            update() {
+                if (this.boiling) {
+                    this.x += this.vx; this.y += this.vy;
+                    this.vy -= 0.25;
+                }
+            }
+        }
+
+        class SteamParticle {
+            constructor(x, y) {
+                this.x = x + (Math.random() - 0.5) * 60; this.y = y;
+                this.vx = (Math.random() - 0.5) * 1.5; this.vy = -(1.5 + Math.random() * 2);
+                this.alpha = 0.5; this.size = 8 + Math.random() * 8;
+            }
+            update() { this.x += this.vx; this.y += this.vy; this.size += 0.4; this.alpha -= 0.012; }
+            draw() {
+                ctx3.save(); ctx3.beginPath(); ctx3.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx3.fillStyle = `rgba(241, 245, 249, ${Math.max(0, this.alpha)})`; ctx3.fill(); ctx3.restore();
+            }
+        }
+
+        function initScene3() {
+            s3Temperature = 5.0;
+            isHeating = false;
+            steamParticles = [];
+            s3Popup.classList.remove('visible');
+            updateThermoUI();
+
+            beaker1Mols = [];
+            const nPentaneConfigs = [
+                { xOff: -20, yOff: -12, ang: -0.05, blue: true },
+                { xOff: 22,  yOff: -10, ang: 0.08,  blue: false },
+                { xOff: -15, yOff: -30, ang: 0.12,  blue: false },
+                { xOff: 24,  yOff: -32, ang: -0.1,  blue: true },
+                { xOff: -22, yOff: -52, ang: -0.06, blue: true },
+                { xOff: 20,  yOff: -50, ang: 0.04,  blue: false },
+                { xOff: 0,   yOff: -72, ang: -0.12, blue: true },
+                { xOff: -18, yOff: -90, ang: 0.08,  blue: false },
+                { xOff: 18,  yOff: -92, ang: -0.05, blue: true }
+            ];
+            nPentaneConfigs.forEach(cfg => {
+                beaker1Mols.push(new S3NPentane(BEAKER_CENTERS[0] + cfg.xOff, BEAKER_BASE_Y + cfg.yOff, cfg.ang, cfg.blue));
+            });
+
+            beaker2Mols = [];
+            for (let i = 0; i < 7; i++) {
+                const row = Math.floor(i / 2); const col = i % 2;
+                beaker2Mols.push(new S3Isopentane(BEAKER_CENTERS[1] + (col === 0 ? -20 : 20) + (Math.random() - 0.5) * 10, BEAKER_BASE_Y - row * 24));
+            }
+
+            beaker3Mols = [];
+            for (let i = 0; i < 9; i++) {
+                const row = Math.floor(i / 3); const col = i % 3;
+                beaker3Mols.push(new S3Neopentane(BEAKER_CENTERS[2] + (col - 1) * 26, BEAKER_BASE_Y - row * 26));
+            }
+        }
+
+        function updateThermoUI() {
+            thermoReadout.textContent = s3Temperature.toFixed(1) + '°C';
+            const pct = Math.min(100, Math.max(5, (s3Temperature / 40) * 100));
+            thermoMercury.style.height = pct + '%';
+        }
+
+        function startHeating() {
+            isHeating = true;
+            btnHeat.classList.add('active');
+            document.querySelectorAll('.stove-led').forEach(led => led.classList.add('heating'));
+        }
+
+        function stopHeating() {
+            isHeating = false;
+            btnHeat.classList.remove('active');
+            document.querySelectorAll('.stove-led').forEach(led => led.classList.remove('heating'));
+        }
+
+        btnHeat.addEventListener('mousedown', startHeating);
+        window.addEventListener('mouseup', stopHeating);
+        btnHeat.addEventListener('touchstart', (e) => { e.preventDefault(); startHeating(); });
+        window.addEventListener('touchend', stopHeating);
+
+        // ================= SAHNE 4: PROFESYONEL YILDIZ & TERMOMETRE SİSTEMİ =================
+        const s4NaviText = document.getElementById('s4NaviText');
+        const evalThermometer = document.getElementById('evalThermometer');
+        const s4SuccessBanner = document.getElementById('s4SuccessBanner');
+        const btnRestartWrap = document.getElementById('btnRestartWrap');
+        const btnRestart = document.getElementById('btnRestart');
+        const cardsTray = document.getElementById('cardsTray');
+        const stemLiquidFill = document.getElementById('stemLiquidFill');
+
+        const s4SparkleCanvas = document.getElementById('s4SparkleCanvas');
+        const s4Ctx = s4SparkleCanvas.getContext('2d');
+
+        let slotOccupants = [null, null, null, null];
+        let sparkles = [];
+        let isTaskCompleted = false;
+
+        function drawSparkleStar(ctx, x, y, radius, alpha) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 10;
+
+            ctx.beginPath();
+            for (let i = 0; i < 4; i++) {
+                ctx.rotate(Math.PI / 2);
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(radius * 0.15, radius * 0.15, 0, radius);
+                ctx.quadraticCurveTo(-radius * 0.15, radius * 0.15, 0, 0);
+            }
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(0, 0, radius * 0.25, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 1.2})`;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        class FinalSparkle {
+            constructor(cx, cy) {
+                this.x = cx;
+                this.y = cy;
+                const angle = Math.random() * Math.PI * 2;
+                const spd = 1 + Math.random() * 5.5;
+                this.vx = Math.cos(angle) * spd;
+                this.vy = Math.sin(angle) * spd;
+                this.radius = 4 + Math.random() * 12;
+                this.alpha = 1;
+                this.decay = 0.008 + Math.random() * 0.012;
+                this.isStar = Math.random() < 0.45;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vx *= 0.98;
+                this.vy *= 0.98;
+                this.alpha -= this.decay;
+            }
+            draw() {
+                if (this.isStar) {
+                    drawSparkleStar(s4Ctx, this.x, this.y, this.radius, this.alpha);
+                } else {
+                    s4Ctx.save();
+                    s4Ctx.beginPath();
+                    s4Ctx.arc(this.x, this.y, this.radius * 0.35, 0, Math.PI * 2);
+                    s4Ctx.fillStyle = `rgba(56, 189, 248, ${this.alpha})`;
+                    s4Ctx.shadowColor = '#38bdf8';
+                    s4Ctx.shadowBlur = 8;
+                    s4Ctx.fill();
+                    s4Ctx.restore();
+                }
+            }
+        }
+
+        function drawCardThumbnails() {
+            // Etan (2 C)
+            const cEtan = document.getElementById('canvasEtan').getContext('2d');
+            cEtan.clearRect(0, 0, 125, 48);
+            drawFastSphere(cEtan, 50, 24, 10, 'carbon');
+            drawFastSphere(cEtan, 74, 24, 10, 'carbon');
+            drawFastSphere(cEtan, 40, 15, 5, 'white');
+            drawFastSphere(cEtan, 40, 33, 5, 'white');
+            drawFastSphere(cEtan, 84, 15, 5, 'white');
+            drawFastSphere(cEtan, 84, 33, 5, 'white');
+
+            // Oktan (8 C Kapsül Sosis)
+            const cOktan = document.getElementById('canvasOktan').getContext('2d');
+            cOktan.clearRect(0, 0, 125, 48);
+            cOktan.beginPath();
+            cOktan.lineCap = 'round';
+            cOktan.lineWidth = 14;
+            cOktan.strokeStyle = '#334155';
+            cOktan.moveTo(25, 24);
+            cOktan.bezierCurveTo(45, 13, 75, 35, 100, 24);
+            cOktan.stroke();
+            for (let i = 0; i < 6; i++) {
+                drawFastSphere(cOktan, 28 + i * 13, 15 + (i % 2 === 0 ? 0 : 16), 4.5, 'white');
+            }
+
+            // Neopentan (Merkez siyah küre + bağlı beyaz küreler)
+            const cNeo = document.getElementById('canvasNeopentan').getContext('2d');
+            cNeo.clearRect(0, 0, 125, 48);
+            drawFastSphere(cNeo, 62, 24, 13, 'center-black');
+            for (let i = 0; i < 5; i++) {
+                const ang = (i / 5) * Math.PI * 2;
+                drawFastSphere(cNeo, 62 + Math.cos(ang) * 15, 24 + Math.sin(ang) * 15, 4.8, 'white');
+            }
+
+            // n-Pentan (Orta boy düz kapsül blok)
+            const cNpen = document.getElementById('canvasNpentan').getContext('2d');
+            cNpen.clearRect(0, 0, 125, 48);
+            cNpen.beginPath();
+            cNpen.lineCap = 'round';
+            cNpen.lineWidth = 13;
+            cNpen.strokeStyle = '#2563eb';
+            cNpen.moveTo(35, 24); cNpen.lineTo(90, 24);
+            cNpen.stroke();
+            for (let i = 0; i < 4; i++) {
+                drawFastSphere(cNpen, 38 + i * 16, 16, 4, 'white');
+                drawFastSphere(cNpen, 38 + i * 16, 32, 4, 'white');
+            }
+        }
+
+        function getSlotMoleculeHTML(id) {
+            if (id === 'etan') {
+                return `<div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+                    <div style="display:flex; align-items:center; gap:3px;">
+                        <span style="width:14px; height:14px; border-radius:50%; background:#334155; border:1px solid #fff; display:inline-block;"></span>
+                        <span style="width:14px; height:14px; border-radius:50%; background:#334155; border:1px solid #fff; display:inline-block;"></span>
+                    </div>
+                    <span style="font-size:0.75rem; font-weight:800; color:#0284c7;">Etan</span>
+                </div>`;
+            } else if (id === 'neopentan') {
+                return `<div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+                    <div style="position:relative; width:24px; height:24px; display:flex; align-items:center; justify-content:center;">
+                        <span style="width:18px; height:18px; border-radius:50%; background:#111827; display:inline-block;"></span>
+                        <span style="position:absolute; top:0; width:6px; height:6px; border-radius:50%; background:#fff; border:1px solid #94a3b8;"></span>
+                        <span style="position:absolute; bottom:0; width:6px; height:6px; border-radius:50%; background:#fff; border:1px solid #94a3b8;"></span>
+                        <span style="position:absolute; left:0; width:6px; height:6px; border-radius:50%; background:#fff; border:1px solid #94a3b8;"></span>
+                        <span style="position:absolute; right:0; width:6px; height:6px; border-radius:50%; background:#fff; border:1px solid #94a3b8;"></span>
+                    </div>
+                    <span style="font-size:0.75rem; font-weight:800; color:#0284c7;">Neopentan</span>
+                </div>`;
+            } else if (id === 'npentan') {
+                return `<div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+                    <div style="width:48px; height:14px; border-radius:7px; background:#2563eb; box-shadow:0 2px 5px rgba(37,99,235,0.3);"></div>
+                    <span style="font-size:0.75rem; font-weight:800; color:#0284c7;">n-pentan</span>
+                </div>`;
+            } else if (id === 'oktan') {
+                return `<div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+                    <div style="width:58px; height:15px; border-radius:7px; background:#334155; box-shadow:0 2px 5px rgba(0,0,0,0.2);"></div>
+                    <span style="font-size:0.75rem; font-weight:800; color:#0284c7;">Oktan</span>
+                </div>`;
+            }
+            return '';
+        }
+
+        function initScene4() {
+            slotOccupants = [null, null, null, null];
+            sparkles = [];
+            isTaskCompleted = false;
+            evalThermometer.classList.remove('success-glow');
+            s4SuccessBanner.classList.remove('active');
+            btnRestartWrap.style.display = 'none';
+            stemLiquidFill.style.height = '35%';
+            s4NaviText.innerHTML = `<strong>Navi-Rehber:</strong> "Molekül kartlarını kaynama noktalarına göre termometredeki doğru yuvalara sürükleyin (Aşağıdan yukarıya: En düşükten en yükseğe)."`;
+
+            document.querySelectorAll('.thermo-slot').forEach(slot => {
+                const targetIdx = parseInt(slot.dataset.slot);
+                const labels = ["▼ En Düşük (-89°C)", "9.5°C", "36°C", "▲ En Yüksek (126°C)"];
+                slot.innerHTML = `<span class="slot-target-label">${labels[targetIdx]}</span>`;
+                slot.classList.remove('filled', 'drag-over');
+            });
+
+            document.querySelectorAll('.mol-card').forEach(card => {
+                card.style.display = 'flex';
+                card.classList.remove('dragging', 'shaking');
+                cardsTray.appendChild(card);
+            });
+
+            drawCardThumbnails();
+            setupDragAndDrop();
+        }
+
+        let draggedCard = null;
+
+        function setupDragAndDrop() {
+            const cards = document.querySelectorAll('.mol-card');
+            const slots = document.querySelectorAll('.thermo-slot');
+
+            cards.forEach(card => {
+                card.addEventListener('dragstart', (e) => {
+                    draggedCard = card;
+                    card.classList.add('dragging');
+                    e.dataTransfer.setData('text/plain', card.dataset.id);
+                });
+                card.addEventListener('dragend', () => {
+                    card.classList.remove('dragging');
+                });
+            });
+
+            slots.forEach(slot => {
+                slot.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    slot.classList.add('drag-over');
+                });
+                slot.addEventListener('dragleave', () => {
+                    slot.classList.remove('drag-over');
+                });
+                slot.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    slot.classList.remove('drag-over');
+                    if (!draggedCard) return;
+
+                    const targetSlotIndex = parseInt(slot.dataset.slot);
+                    const cardCorrectOrder = parseInt(draggedCard.dataset.order);
+
+                    // ================= ARKA PLAN ALGORİTMALARI (İPUÇLARI) =================
+                    if (cardCorrectOrder !== targetSlotIndex) {
+                        if (cardCorrectOrder === 0 && targetSlotIndex > 0) {
+                            s4NaviText.innerHTML = `<strong>Navi-İpucu:</strong> "Önce karbon sayısına bak! Karbonu az olanın çekim kuvveti en zayıftır, hemen kaynar."`;
+                        } else if (cardCorrectOrder === 1 && targetSlotIndex >= 2) {
+                            s4NaviText.innerHTML = `<strong>Navi-İpucu:</strong> "Karbon sayıları aynıysa dallanmaya bak! Dallanmış olan moleküller birbirine sıkı tutunamaz, kaynama noktası daha düşüktür."`;
+                        } else {
+                            s4NaviText.innerHTML = `<strong>Navi-İpucu:</strong> "Molekülün boyutu ve temas yüzeyini düşün! Geniş temas yüzeyi ve büyük moleküller daha yüksek sıcaklıkta kaynar."`;
+                        }
+
+                        draggedCard.classList.add('shaking');
+                        setTimeout(() => draggedCard.classList.remove('shaking'), 450);
+                        return;
+                    }
+
+                    // Doğru yerleşim
+                    slot.classList.add('filled');
+                    slot.innerHTML = getSlotMoleculeHTML(draggedCard.dataset.id);
+                    draggedCard.style.display = 'none';
+                    slotOccupants[targetSlotIndex] = draggedCard.dataset.id;
+
+                    const fillPcts = [45, 62, 78, 95];
+                    stemLiquidFill.style.height = fillPcts[targetSlotIndex] + '%';
+
+                    s4NaviText.innerHTML = `<strong>Navi-Doğru!</strong> Molekül doğru sıcaklık kademesine yerleşti.`;
+                    checkFinalEvaluation();
+                });
+            });
+        }
+
+        function triggerSuccessBurst() {
+            isTaskCompleted = true;
+            evalThermometer.classList.add('success-glow');
+            s4SuccessBanner.classList.add('active');
+            btnRestartWrap.style.display = 'block';
+
+            s4NaviText.innerHTML = `<strong>Navi-Tebrikler!</strong> "Tüm moleküller başarıyla yerleştirildi! Karbon sayısı arttıkça ve dallanma azaldıkça kaynama noktasının arttığını kanıtladınız."`;
+
+            const thermoRect = evalThermometer.getBoundingClientRect();
+            const canvasRect = s4SparkleCanvas.getBoundingClientRect();
+            const centerX = (thermoRect.left + thermoRect.width / 2) - canvasRect.left;
+            const centerY = (thermoRect.top + thermoRect.height / 2) - canvasRect.top;
+
+            for (let i = 0; i < 90; i++) {
+                sparkles.push(new FinalSparkle(centerX, centerY));
+            }
+        }
+
+        function checkFinalEvaluation() {
+            const allCorrect = slotOccupants.every(val => val !== null);
+            if (allCorrect) {
+                setTimeout(triggerSuccessBurst, 400);
+            }
+        }
+
+        btnRestart.addEventListener('click', initScene4);
+
+        // ================= KESİNTİSİZ ANA DÖNGÜ =================
+        function masterLoop() {
+            if (currentScene === 1) {
+                ctx1.clearRect(0, 0, canvas1.width, canvas1.height);
+                tick1++;
+                for (let i = 0; i < molecules1.length; i++) {
+                    molecules1[i].update();
+                    molecules1[i].draw();
+                }
+            } else if (currentScene === 2) {
+                ctx2.clearRect(0, 0, canvas2.width, canvas2.height);
+
+                let isLeftStacked = false;
+                for (let i = 0; i < straightMolecules.length; i++) {
+                    for (let j = i + 1; j < straightMolecules.length; j++) {
+                        const m1 = straightMolecules[i]; const m2 = straightMolecules[j];
+                        const dy = Math.abs(m1.y - m2.y); const dx = Math.abs(m1.x - m2.x);
+                        if (dy < 64 && dx < 50) {
+                            isLeftStacked = true;
+                            const minY = Math.min(m1.y, m2.y) + 12;
+                            const maxY = Math.max(m1.y, m2.y) - 12;
+                            const leftX = Math.max(m1.x, m2.x) - 90;
+                            for (let k = 0; k < 6; k++) {
+                                const px = leftX + k * 35;
+                                drawFastDischarge(ctx2, px, minY, px, maxY, 1.2);
+                            }
+                        }
+                    }
+                }
+                straightMolecules.forEach(m => m.draw());
+                leftHeaderTitle.classList.toggle('visible', isLeftStacked);
+
+                let isRightTouching = false;
+                for (let i = 0; i < branchedMolecules.length; i++) {
+                    for (let j = i + 1; j < branchedMolecules.length; j++) {
+                        const b1 = branchedMolecules[i]; const b2 = branchedMolecules[j];
+                        const dx = b2.x - b1.x; const dy = b2.y - b1.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 90 && dist > 65) {
+                            isRightTouching = true;
+                            if (Math.random() < 0.5) {
+                                const cx = (b1.x + b2.x) / 2; const cy = (b1.y + b2.y) / 2;
+                                drawFastDischarge(ctx2, cx - 4, cy - 4, cx + 4, cy + 4, 0.7);
+                            }
+                        }
+                    }
+                }
+                rightHeaderTitle.classList.toggle('visible', isRightTouching);
+                branchedMolecules.forEach(b => b.draw());
+
+            } else if (currentScene === 3) {
+                ctx3.clearRect(0, 0, canvas3.width, canvas3.height);
+
+                if (isHeating && s3Temperature < 40.0) {
+                    s3Temperature += 0.12;
+                    updateThermoUI();
+                }
+
+                if (s3Temperature >= 9.5) {
+                    beaker3Mols.forEach(m => {
+                        if (!m.boiling) {
+                            m.boiling = true;
+                            m.vx = (Math.random() - 0.5) * 3;
+                            m.vy = -(2.5 + Math.random() * 3);
+                        }
+                    });
+                    if (s3Temperature < 18 && Math.random() < 0.8) {
+                        steamParticles.push(new SteamParticle(BEAKER_CENTERS[2], BEAKER_BASE_Y - 40));
+                    }
+                }
+
+                if (s3Temperature >= 28.0) {
+                    beaker2Mols.forEach(m => {
+                        if (!m.boiling) {
+                            m.boiling = true;
+                            m.vx = (Math.random() - 0.5) * 3;
+                            m.vy = -(2.5 + Math.random() * 3);
+                        }
+                    });
+                    if (s3Temperature < 33 && Math.random() < 0.8) {
+                        steamParticles.push(new SteamParticle(BEAKER_CENTERS[1], BEAKER_BASE_Y - 40));
+                    }
+                }
+
+                if (s3Temperature >= 36.0) {
+                    beaker1Mols.forEach(m => {
+                        if (!m.boiling) {
+                            m.boiling = true;
+                            m.vx = (Math.random() - 0.5) * 3;
+                            m.vy = -(2.5 + Math.random() * 3);
+                        }
+                    });
+                    if (Math.random() < 0.9) {
+                        steamParticles.push(new SteamParticle(BEAKER_CENTERS[0], BEAKER_BASE_Y - 40));
+                    }
+                    s3Popup.classList.add('visible');
+                }
+
+                beaker1Mols.forEach(m => { m.update(); m.draw(); });
+                beaker2Mols.forEach(m => { m.update(); m.draw(); });
+                beaker3Mols.forEach(m => { m.update(); m.draw(); });
+
+                for (let i = steamParticles.length - 1; i >= 0; i--) {
+                    const sp = steamParticles[i];
+                    sp.update();
+                    sp.draw();
+                    if (sp.alpha <= 0) steamParticles.splice(i, 1);
+                }
+
+            } else if (currentScene === 4) {
+                s4Ctx.clearRect(0, 0, s4SparkleCanvas.width, s4SparkleCanvas.height);
+
+                if (isTaskCompleted) {
+                    if (Math.random() < 0.35) {
+                        const thermoRect = evalThermometer.getBoundingClientRect();
+                        const canvasRect = s4SparkleCanvas.getBoundingClientRect();
+                        const rx = (thermoRect.left + Math.random() * thermoRect.width) - canvasRect.left;
+                        const ry = (thermoRect.top + Math.random() * thermoRect.height) - canvasRect.top;
+                        sparkles.push(new FinalSparkle(rx, ry));
+                    }
+                }
+
+                for (let i = sparkles.length - 1; i >= 0; i--) {
+                    const sp = sparkles[i];
+                    sp.update();
+                    sp.draw();
+                    if (sp.alpha <= 0) sparkles.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(masterLoop);
+        }
+
+        setupScene1();
+        masterLoop();
+    </script>
+</body>
+</html>
